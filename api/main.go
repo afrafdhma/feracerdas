@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 )
 
 func routes() *http.ServeMux {
@@ -28,5 +29,6 @@ func main() {
 		}
 		return
 	}
-	log.Fatal(http.ListenAndServe(":8080", dashboard(secured(db))))
+	server := http.Server{Addr: ":8080", Handler: guard(dashboard(secured(db))), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
+	log.Fatal(server.ListenAndServe())
 }
