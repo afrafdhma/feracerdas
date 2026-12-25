@@ -1,3 +1,4 @@
+import { operations } from "./operations.mjs";
 import { request } from "./client.mjs";
 const pages = {orders:"Pesanan",stock:"Stok",shipments:"Pengiriman"};
 const $ = id => document.getElementById(id);
@@ -21,7 +22,7 @@ async function render() {
     if(key===page) link.setAttribute("aria-current","page");
     nav.append(link);
   }
-  view.replaceChildren(element("h1", pages[page]));
+  const panel=element("section"); view.replaceChildren(element("h1", pages[page]),panel); await operations(page,panel,api,element);
 }
 $("credentials").addEventListener("submit",async event=>{
   event.preventDefault();
@@ -35,3 +36,4 @@ $("credentials").addEventListener("submit",async event=>{
 });
 $("logout").onclick=()=>{token=null;sessionStorage.removeItem("kc-token");render();};
 window.addEventListener("hashchange",render);render();
+
