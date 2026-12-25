@@ -20,3 +20,4 @@ fn rejects_invalid_coordinates() {
     .is_valid());
 }
 pub mod distance;
+pub mod routing;
