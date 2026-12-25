@@ -1,0 +1,9 @@
+.cache
+.dist
+.git
+.env
+**/target
+**/__pycache__
+docs
+.done
+.published

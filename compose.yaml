@@ -9,10 +9,48 @@ services:
       - "127.0.0.1:${PGPORT:-5432}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+      - ./db/001_up.sql:/docker-entrypoint-initdb.d/001.sql:ro
+      - ./db/002_up.sql:/docker-entrypoint-initdb.d/002.sql:ro
+      - ./db/003_up.sql:/docker-entrypoint-initdb.d/003.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U kirimcerdas -d kirimcerdas"]
       interval: 2s
       timeout: 3s
       retries: 30
+  optimizer:
+    build:
+      context: .
+      dockerfile: optimizer/Dockerfile
+  analytics:
+    build:
+      context: .
+      dockerfile: analytics/Dockerfile
+    environment: &database
+      PGHOST: db
+      PGUSER: kirimcerdas
+      PGDATABASE: kirimcerdas
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      PGSSLMODE: disable
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      <<: *database
+      OPTIMIZER_URL: http://optimizer:8081/optimize
+      ANALYTICS_URL: http://analytics:8082/kpi
+    depends_on:
+      db:
+        condition: service_healthy
+      optimizer:
+        condition: service_started
+      analytics:
+        condition: service_started
 volumes:
   db-data:
+

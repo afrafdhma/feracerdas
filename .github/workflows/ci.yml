@@ -1,0 +1,37 @@
+name: KirimCerdas
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: kirimcerdas
+      PGDATABASE: kirimcerdas
+      PGSSLMODE: disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Buat kredensial sementara
+        run: |
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+          echo "PGPASSWORD=$password" >> "$GITHUB_ENV"
+      - run: docker compose up -d --build --wait
+      - run: pip install -r analytics/requirements.txt
+      - run: cargo fetch --locked --manifest-path optimizer/Cargo.toml
+      - run: cargo fmt --manifest-path optimizer/Cargo.toml -- --check
+      - run: go vet ./...
+        working-directory: api
+      - run: make build test
+      - run: python db/test_compose.py
+      - if: always()
+        run: docker compose down -v
