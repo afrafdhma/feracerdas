@@ -1,0 +1,7 @@
+target/
+__pycache__/
+.env
+.cache/
+.dist/
+.done
+.published
