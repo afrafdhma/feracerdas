@@ -31,6 +31,13 @@ func testDatabase(t *testing.T) *sql.DB {
 	if _, err = db.Exec(string(migration)); err != nil {
 		t.Fatal(err)
 	}
+	auth, err := os.ReadFile("../db/002_up.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec(string(auth)); err != nil {
+		t.Fatal(err)
+	}
 	return db
 }
 

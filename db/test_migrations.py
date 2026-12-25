@@ -31,6 +31,8 @@ def main():
             END $$;
         """
         run(f"SET search_path TO {schema};" + (folder / "001_up.sql").read_text() + check % 8)
+        run(f"SET search_path TO {schema};" + (folder / "002_up.sql").read_text() + check % 10)
+        run(f"SET search_path TO {schema};" + (folder / "002_down.sql").read_text() + check % 8)
         run(f"SET search_path TO {schema};" + (folder / "001_down.sql").read_text() + check % 0)
     finally:
         run(f"DROP SCHEMA {schema} CASCADE;")

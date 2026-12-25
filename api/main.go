@@ -22,5 +22,11 @@ func main() {
 		log.Fatal(err)
 	}
 	defer db.Close()
-	log.Fatal(http.ListenAndServe(":8080", application(db)))
+	if len(os.Args) == 4 && os.Args[1] == "create-user" {
+		if err := addUser(db, os.Args[2], os.Getenv("KC_PASSWORD"), os.Args[3]); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	log.Fatal(http.ListenAndServe(":8080", secured(db)))
 }
