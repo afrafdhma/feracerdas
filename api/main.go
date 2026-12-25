@@ -28,5 +28,5 @@ func main() {
 		}
 		return
 	}
-	log.Fatal(http.ListenAndServe(":8080", secured(db)))
+	log.Fatal(http.ListenAndServe(":8080", dashboard(secured(db))))
 }
