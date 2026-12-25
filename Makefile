@@ -10,3 +10,4 @@ test:
 	cargo test --offline --manifest-path optimizer/Cargo.toml
 	$(PYTHON) -m unittest discover -s analytics
 	node --test web/test.mjs
+	$(PYTHON) db/test_migrations.py
