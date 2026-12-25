@@ -29,6 +29,10 @@ func main() {
 		}
 		return
 	}
-	server := http.Server{Addr: ":8080", Handler: guard(dashboard(secured(db))), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
+	addr := os.Getenv("API_ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+	server := http.Server{Addr: addr, Handler: guard(dashboard(secured(db))), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	log.Fatal(server.ListenAndServe())
 }

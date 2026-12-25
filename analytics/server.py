@@ -23,4 +23,4 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer((os.getenv("ANALYTICS_HOST","127.0.0.1"), 8082), Handler).serve_forever()
+    ThreadingHTTPServer((os.getenv("ANALYTICS_HOST", "127.0.0.1"), int(os.getenv("ANALYTICS_PORT", "8082"))), Handler).serve_forever()

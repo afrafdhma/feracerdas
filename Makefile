@@ -11,3 +11,4 @@ test:
 	$(PYTHON) -m unittest discover -s analytics
 	node --test web/test.mjs
 	$(PYTHON) db/test_migrations.py
+	$(PYTHON) db/test_e2e.py

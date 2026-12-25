@@ -26,7 +26,7 @@ def report(connection):
                        LEFT JOIN product p ON p.id=i.product_id WHERE s.delivered_at>=current_date-6
                        GROUP BY s.id,v.id""")
         trips = cur.fetchall()
-        cur.execute("""SELECT o.created_at::date day,sum(i.units) units FROM orders o
+        cur.execute("""SELECT o.created_at::date AS day,sum(i.units) AS units FROM orders o
                        JOIN order_item i ON i.order_id=o.id WHERE o.created_at>=current_date-36
                        GROUP BY o.created_at::date""")
         daily = {r["day"]: int(r["units"]) for r in cur}
