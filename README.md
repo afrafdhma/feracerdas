@@ -1,4 +1,4 @@
-# KirimCerdas
+# FeraCerdas
 
 Platform logistik terpadu untuk manajemen pesanan, stok gudang, optimasi rute pengiriman, dan analitik KPI operasional.
 
@@ -66,12 +66,12 @@ psql "$DATABASE_URL" -f db/002_up.sql
 psql "$DATABASE_URL" -f db/003_up.sql
 
 # 3. Buat akun admin
-KC_PASSWORD="password-minimal-12-karakter" ./.dist/kirimcerdas-api create-user admin admin
+KC_PASSWORD="password-minimal-12-karakter" ./.dist/feracerdas-api create-user admin admin
 
 # 4. Jalankan ketiga layanan di terminal terpisah
-./optimizer/target/debug/kirimcerdas-optimizer
+./optimizer/target/debug/feracerdas-optimizer
 python analytics/server.py
-WEB_DIR=./web ./.dist/kirimcerdas-api
+WEB_DIR=./web ./.dist/feracerdas-api
 ```
 
 Variabel environment opsional untuk mengganti alamat/port:
@@ -118,10 +118,10 @@ Requirements: Go 1.24+, Rust stable, Python 3.11+ with `psycopg[binary]`, Node.j
 ```bash
 make build
 psql "$DATABASE_URL" -f db/001_up.sql -f db/002_up.sql -f db/003_up.sql
-KC_PASSWORD="minimum-12-char-password" ./.dist/kirimcerdas-api create-user admin admin
+KC_PASSWORD="minimum-12-char-password" ./.dist/feracerdas-api create-user admin admin
 ```
 
-Run `./optimizer/target/debug/kirimcerdas-optimizer`, `python analytics/server.py`, and `WEB_DIR=./web ./.dist/kirimcerdas-api` in separate terminals, then visit `http://localhost:8080`.
+Run `./optimizer/target/debug/feracerdas-optimizer`, `python analytics/server.py`, and `WEB_DIR=./web ./.dist/feracerdas-api` in separate terminals, then visit `http://localhost:8080`.
 
 To run all checks including the isolated end-to-end flow:
 

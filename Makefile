@@ -1,7 +1,7 @@
 PYTHON ?= python
 .PHONY: build test
 build:
-	cd api && go build -o ../.dist/kirimcerdas-api ./...
+	cd api && go build -o ../.dist/feracerdas-api ./...
 	cargo build --offline --manifest-path optimizer/Cargo.toml
 	$(PYTHON) -m compileall -q analytics
 	node --check web/app.mjs

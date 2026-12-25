@@ -1,4 +1,4 @@
-name: KirimCerdas
+name: FeraCerdas
 on: [push, pull_request]
 permissions:
   contents: read
@@ -7,8 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PGHOST: 127.0.0.1
-      PGUSER: kirimcerdas
-      PGDATABASE: kirimcerdas
+      PGUSER: feracerdas
+      PGDATABASE: feracerdas
       PGSSLMODE: disable
     steps:
       - uses: actions/checkout@v4
