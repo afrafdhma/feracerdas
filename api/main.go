@@ -1,8 +1,10 @@
 package main
 
 import (
+	"database/sql"
 	"log"
 	"net/http"
+	"os"
 )
 
 func routes() *http.ServeMux {
@@ -15,5 +17,10 @@ func routes() *http.ServeMux {
 }
 
 func main() {
-	log.Fatal(http.ListenAndServe(":8080", routes()))
+	db, err := sql.Open("postgres", os.Getenv("DATABASE_URL"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	log.Fatal(http.ListenAndServe(":8080", application(db)))
 }
