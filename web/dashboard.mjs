@@ -1,6 +1,7 @@
+import { routeMap } from "./map.mjs";
 import { operations } from "./operations.mjs";
 import { request } from "./client.mjs";
-const pages = {orders:"Pesanan",stock:"Stok",shipments:"Pengiriman"};
+const pages = {orders:"Pesanan",stock:"Stok",shipments:"Pengiriman",map:"Peta"};
 const $ = id => document.getElementById(id);
 export const view = $("view");
 export function element(tag,text) {
@@ -22,7 +23,7 @@ async function render() {
     if(key===page) link.setAttribute("aria-current","page");
     nav.append(link);
   }
-  const panel=element("section"); view.replaceChildren(element("h1", pages[page]),panel); await operations(page,panel,api,element);
+  const panel=element("section"); view.replaceChildren(element("h1", pages[page]),panel); if(page==="map") await routeMap(panel,api,element); else await operations(page,panel,api,element);
 }
 $("credentials").addEventListener("submit",async event=>{
   event.preventDefault();
@@ -36,4 +37,5 @@ $("credentials").addEventListener("submit",async event=>{
 });
 $("logout").onclick=()=>{token=null;sessionStorage.removeItem("kc-token");render();};
 window.addEventListener("hashchange",render);render();
+
 
