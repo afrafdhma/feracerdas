@@ -13,5 +13,10 @@ impl Location {
 
 #[test]
 fn rejects_invalid_coordinates() {
-    assert!(!Location { latitude: 95.0, longitude: 0.0 }.is_valid());
+    assert!(!Location {
+        latitude: 95.0,
+        longitude: 0.0
+    }
+    .is_valid());
 }
+pub mod distance;
