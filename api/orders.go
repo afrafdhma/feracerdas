@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"sort"
 )
 
 type orderItem struct {
@@ -18,6 +19,7 @@ type newOrder struct {
 }
 
 func operations(mux *http.ServeMux, db *sql.DB) {
+	mux.HandleFunc("POST /api/stock", receiveStock(db))
 	for _, table := range []string{"orders", "shipment", "stock"} {
 		path := map[string]string{"shipment": "shipments", "orders": "orders", "stock": "stock"}[table]
 		mux.HandleFunc("GET /api/"+path, func(w http.ResponseWriter, r *http.Request) {
@@ -52,7 +54,21 @@ func operations(mux *http.ServeMux, db *sql.DB) {
 			databaseError(w, err)
 			return
 		}
+		sort.Slice(order.Items, func(i, j int) bool { return order.Items[i].Product < order.Items[j].Product })
 		for _, item := range order.Items {
+			if item.Units <= 0 {
+				send(w, 422, "Jumlah unit harus positif")
+				return
+			}
+			ok, err := reserve(ctx, tx, order.Warehouse, item)
+			if err != nil {
+				databaseError(w, err)
+				return
+			}
+			if !ok {
+				send(w, 409, "Stok tidak mencukupi")
+				return
+			}
 			_, err = tx.ExecContext(ctx, "INSERT INTO order_item VALUES ($1,$2,$3)", id, item.Product, item.Units)
 			if err != nil {
 				databaseError(w, err)
