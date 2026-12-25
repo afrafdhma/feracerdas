@@ -152,6 +152,7 @@ func masterAPI(db *sql.DB, spec resource) http.HandlerFunc {
 func application(db *sql.DB) *http.ServeMux {
 	mux := routes()
 	operations(mux, db)
+	mux.HandleFunc("POST /api/optimize", optimizeRoute)
 	for path, spec := range resources {
 		handler := masterAPI(db, spec)
 		for _, pattern := range []string{"GET /api/" + path, "POST /api/" + path, "GET /api/" + path + "/{id}", "PUT /api/" + path + "/{id}", "DELETE /api/" + path + "/{id}"} {
