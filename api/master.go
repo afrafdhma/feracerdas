@@ -152,6 +152,7 @@ func masterAPI(db *sql.DB, spec resource) http.HandlerFunc {
 func application(db *sql.DB) *http.ServeMux {
 	mux := routes()
 	operations(mux, db)
+	mux.HandleFunc("GET /api/analytics", analytics)
 	mux.HandleFunc("GET /api/planning", planning(db))
 	mux.HandleFunc("POST /api/optimize", optimizeRoute)
 	for path, spec := range resources {

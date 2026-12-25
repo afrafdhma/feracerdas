@@ -83,8 +83,11 @@ func operations(mux *http.ServeMux, db *sql.DB) {
 	})
 	mux.HandleFunc("POST /api/shipments", func(w http.ResponseWriter, r *http.Request) {
 		var input struct {
-			Vehicle int64   `json:"vehicle_id"`
-			Orders  []int64 `json:"order_ids"`
+			Vehicle  int64    `json:"vehicle_id"`
+			Due      *string  `json:"due_at"`
+			Distance *float64 `json:"distance_km"`
+			Cost     *float64 `json:"cost_idr"`
+			Orders   []int64  `json:"order_ids"`
 		}
 		if !decode(w, r, &input) {
 			return
@@ -101,7 +104,7 @@ func operations(mux *http.ServeMux, db *sql.DB) {
 		}
 		defer tx.Rollback()
 		var id, warehouse int64
-		err = tx.QueryRowContext(ctx, "INSERT INTO shipment(vehicle_id,warehouse_id) SELECT id,warehouse_id FROM vehicle WHERE id=$1 RETURNING id,warehouse_id", input.Vehicle).Scan(&id, &warehouse)
+		err = tx.QueryRowContext(ctx, "INSERT INTO shipment(vehicle_id,warehouse_id,due_at,distance_km,cost_idr) SELECT id,warehouse_id,$2,$3,$4 FROM vehicle WHERE id=$1 RETURNING id,warehouse_id", input.Vehicle, input.Due, input.Distance, input.Cost).Scan(&id, &warehouse)
 		if err != nil {
 			databaseError(w, err)
 			return
@@ -144,7 +147,7 @@ func operations(mux *http.ServeMux, db *sql.DB) {
 		}
 		defer tx.Rollback()
 		var id int64
-		err = tx.QueryRowContext(ctx, "UPDATE shipment SET status=$1 WHERE id=$2 AND status=$3 RETURNING id", input.Status, r.PathValue("id"), prev).Scan(&id)
+		err = tx.QueryRowContext(ctx, "UPDATE shipment SET status=$1, delivered_at=CASE WHEN $1='delivered' THEN now() ELSE NULL END WHERE id=$2 AND status=$3 RETURNING id", input.Status, r.PathValue("id"), prev).Scan(&id)
 		if errors.Is(err, sql.ErrNoRows) {
 			send(w, 409, "Transisi tidak sah")
 			return

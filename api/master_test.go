@@ -38,6 +38,13 @@ func testDatabase(t *testing.T) *sql.DB {
 	if _, err = db.Exec(string(auth)); err != nil {
 		t.Fatal(err)
 	}
+	kpi, err := os.ReadFile("../db/003_up.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec(string(kpi)); err != nil {
+		t.Fatal(err)
+	}
 	return db
 }
 
